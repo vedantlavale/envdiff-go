@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"envdiff/internal/envdiff"
+
 )
 
 func main(){
@@ -50,4 +51,41 @@ func main(){
 	fmt.Println("left env:",leftEnv)
 	fmt.Println("right env:",rightEnv)
 
+	diff := envdiff.Compare(leftEnv, rightEnv)
+
+	if diff.Empty() {
+		fmt.Println("No differences")
+		os.Exit(0)
+	}
+
+	printDiff(diff)
+	os.Exit(1)
+
+}
+
+func printDiff(diff envdiff.Diff) {
+	if len(diff.Added) > 0 {
+		fmt.Println("Added:")
+		for _, change := range diff.Added {
+			fmt.Printf("  + %s=%s\n", change.Key, change.Right)
+		}
+		fmt.Println()
+	}
+
+	if len(diff.Removed) > 0 {
+		fmt.Println("Removed:")
+		for _, change := range diff.Removed {
+			fmt.Printf("  - %s=%s\n", change.Key, change.Left)
+		}
+		fmt.Println()
+	}
+
+	if len(diff.Changed) > 0 {
+		fmt.Println("Changed:")
+		for _, change := range diff.Changed {
+			fmt.Printf("  ~ %s\n", change.Key)
+			fmt.Printf("    left:  %s\n", change.Left)
+			fmt.Printf("    right: %s\n", change.Right)
+		}
+	}
 }
